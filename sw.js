@@ -1,7 +1,7 @@
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open("playbook-v202").then(c => c.addAll(["./", "./index.html"]))
+    caches.open("playbook-v203").then(c => c.addAll(["./", "./index.html"]))
   );
 });
 
