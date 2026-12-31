@@ -241,6 +241,20 @@ svg{display:block;flex-shrink:0}
   .col-alb,.t-alb{display:none}
   .pill-d span{display:none}
 }
+.pb-shorts-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#121212;border:1px solid #282828;border-radius:12px;padding:14px 16px;margin:14px 0;}
+.pb-shorts-left{display:flex;align-items:center;gap:12px;}
+.pb-shorts-icon{width:42px;height:42px;border-radius:10px;background:#1db954;color:#000;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;flex-shrink:0;}
+.pb-shorts-left strong{display:block;color:#fff;font-size:15px;}
+.pb-shorts-left p{margin:2px 0 0;color:#b3b3b3;font-size:12px;}
+.pb-sl-btns{display:flex;gap:8px;}
+.pb-btn-reels{background:#1db954;color:#000;border:none;border-radius:20px;padding:8px 14px;font-weight:bold;font-size:13px;cursor:pointer;}
+.pb-btn-live{background:#e53935;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-weight:bold;font-size:13px;cursor:pointer;}
+.reel-item{height:100vh;width:100%;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:#000;}
+.reel-item video{height:100%;width:100%;max-width:450px;object-fit:cover;}
+.reel-info{position:absolute;bottom:28px;left:20px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9);max-width:70%;}
+.reel-actions{position:absolute;bottom:40px;right:18px;display:flex;flex-direction:column;gap:16px;align-items:center;color:#fff;font-size:13px;}
+.reel-actions button{background:rgba(0,0,0,.5);border:none;color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;}
+
 </style>
 </head>
 <body>
@@ -306,6 +320,20 @@ svg{display:block;flex-shrink:0}
         <h1 id="greet">Good evening</h1>
         <span class="stats" id="stats"></span>
       </div>
+<!-- Combined Playbook Shorts & Live Box -->
+<div class="pb-shorts-box">
+  <div class="pb-shorts-left">
+    <div class="pb-shorts-icon">▶</div>
+    <div>
+      <strong>Shorts &amp; Live</strong>
+      <p>Watch vertical reels or go live</p>
+    </div>
+  </div>
+  <div class="pb-sl-btns">
+    <button type="button" class="pb-btn-reels" onclick="openShorts()">▶ Reels</button>
+    <button type="button" class="pb-btn-live" onclick="openLive()">🔴 Live</button>
+  </div>
+</div>
 
       <div class="quick" id="quickGrid"></div>
       <div class="chips" id="langChips"></div>
@@ -1038,6 +1066,115 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
 </script>
+<!-- Shorts Modal -->
+<div id="shortsM" style="display:none;position:fixed;inset:0;background:#000;z-index:9999;flex-direction:column;">
+  <div style="position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:10000;">
+    <span style="color:#fff;font-weight:bold;font-size:18px;">Playbook Shorts</span>
+    <div style="display:flex;gap:10px;">
+      <label style="background:#1db954;color:#000;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold;cursor:pointer;">
+        + Upload Reel
+        <input type="file" id="reelIn" accept="video/mp4,video/webm" style="display:none;" onchange="addUserReel(event)" />
+      </label>
+      <button onclick="closeShorts()" style="background:#222;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;">✕</button>
+    </div>
+  </div>
+  <div id="shortsFeed" style="height:100vh;width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;"></div>
+</div>
 
+<!-- Live Modal -->
+<div id="liveM" style="display:none;position:fixed;inset:0;background:#000;z-index:9999;flex-direction:column;">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#121212;border-bottom:1px solid #282828;">
+    <span style="color:#fff;font-weight:bold;font-size:17px;">🔴 Playbook Live</span>
+    <button onclick="closeLive()" style="background:#222;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px;">
+    <video id="livePreview" autoplay muted playsinline style="width:100%;max-width:480px;max-height:55vh;background:#111;border-radius:12px;border:1px solid #333;object-fit:cover;"></video>
+    <div id="liveStatus" style="color:#b3b3b3;font-size:13px;">Camera ready to start live stream</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button id="startLiveBtn" onclick="startCameraLive()" style="background:#e53935;color:#fff;border:none;padding:10px 20px;border-radius:24px;font-weight:bold;cursor:pointer;">Start Camera Live</button>
+      <button id="stopLiveBtn" onclick="stopCameraLive()" style="display:none;background:#333;color:#fff;border:none;padding:10px 20px;border-radius:24px;font-weight:bold;cursor:pointer;">Stop Live</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let reelsList = [
+  { id: 1, title: "Night Vibes 🌍", creator: "@playbook_global", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", likes: 124 },
+  { id: 2, title: "Beat Drop Test 🎵", creator: "@dj_kolkata", url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", likes: 89 }
+];
+
+function renderShorts() {
+  const feed = document.getElementById("shortsFeed");
+  feed.innerHTML = reelsList.map(r => `
+    <div class="reel-item">
+      <video src="${r.url}" loop playsinline controls></video>
+      <div class="reel-info">
+        <strong>${r.creator}</strong>
+        <p style="margin:4px 0 0;font-size:14px;">${r.title}</p>
+      </div>
+      <div class="reel-actions">
+        <button onclick="this.nextElementSibling.textContent = Number(this.nextElementSibling.textContent)+1">❤️</button>
+        <span>${r.likes}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openShorts() {
+  renderShorts();
+  document.getElementById("shortsM").style.display = "flex";
+}
+
+function closeShorts() {
+  document.querySelectorAll("#shortsFeed video").forEach(v => v.pause());
+  document.getElementById("shortsM").style.display = "none";
+}
+
+function addUserReel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  reelsList.unshift({ id: Date.now(), title: file.name, creator: "@you", url, likes: 1 });
+  renderShorts();
+}
+
+let liveStream = null;
+
+function openLive() {
+  document.getElementById("liveM").style.display = "flex";
+}
+
+async function startCameraLive() {
+  const status = document.getElementById("liveStatus");
+  const video = document.getElementById("livePreview");
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    video.srcObject = liveStream;
+    status.textContent = "🔴 LIVE (Local camera preview active)";
+    status.style.color = "#e53935";
+    document.getElementById("startLiveBtn").style.display = "none";
+    document.getElementById("stopLiveBtn").style.display = "inline-block";
+  } catch (err) {
+    status.textContent = "Camera/Mic permission denied or not found.";
+  }
+}
+
+function stopCameraLive() {
+  if (liveStream) {
+    liveStream.getTracks().forEach(t => t.stop());
+    liveStream = null;
+  }
+  document.getElementById("livePreview").srcObject = null;
+  document.getElementById("liveStatus").textContent = "Live stream stopped.";
+  document.getElementById("liveStatus").style.color = "#b3b3b3";
+  document.getElementById("startLiveBtn").style.display = "inline-block";
+  document.getElementById("stopLiveBtn").style.display = "none";
+}
+
+function closeLive() {
+  stopCameraLive();
+  document.getElementById("liveM").style.display = "none";
+}
+</script>
 </body>
 </html>
