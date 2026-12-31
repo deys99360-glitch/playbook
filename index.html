@@ -1213,80 +1213,44 @@ function closeLive() {
   document.getElementById("liveM").style.display = "none";
 }
 </script>
-<!-- === Playbook: Hindi / Bengali / English Tabs + Instant Search (0 MB Storage) === -->
+<!-- === Playbook: Live YouTube Search + 0 MB Lazy Player === -->
 <script>
-(function initPlaybookMultiLangPlayer() {
+(function initPlaybookLiveYT() {
   if (document.getElementById('pb-ml-player')) return;
 
-  const catalog = [
-    // Hindi Hits
-    { title: "Kesariya", artist: "Arijit Singh • Brahmastra", lang: "Hindi", ytId: "BddP6PYo2gs" },
-    { title: "Tum Hi Ho", artist: "Arijit Singh • Aashiqui 2", lang: "Hindi", ytId: "Umqb9KENgmk" },
-    { title: "Apna Bana Le", artist: "Arijit Singh • Bhediya", lang: "Hindi", ytId: "ElZfdU54Cp8" },
-    { title: "Channa Mereya", artist: "Arijit Singh • ADHM", lang: "Hindi", ytId: "284Ov7ysmfA" },
-    { title: "Raataan Lambiyan", artist: "Jubin Nautiyal • Shershaah", lang: "Hindi", ytId: "gvyUuxdRdR4" },
-    { title: "Chaleya", artist: "Arijit Singh • Jawan", lang: "Hindi", ytId: "VAdGW7QDJiU" },
-    { title: "Agar Tum Saath Ho", artist: "Alka Yagnik, Arijit Singh", lang: "Hindi", ytId: "sK7riqg2mr4" },
-    { title: "Heeriye", artist: "Jasleen Royal, Arijit Singh", lang: "Hindi", ytId: "RLzC55ai0eo" },
-    // Bengali Hits
-    { title: "Bojhena Shey Bojhena", artist: "Arijit Singh • Bengali", lang: "Bengali", ytId: "2oH9M93J1qY" },
-    { title: "Mon Majhi Re", artist: "Arijit Singh • Boss", lang: "Bengali", ytId: "1t1m2jZ3i8A" },
-    { title: "Kichhu Chaini Ami", artist: "Anirban Bhattacharya • Shah Jahan Regency", lang: "Bengali", ytId: "R2z02iN6e4c" },
-    { title: "Tomake Chai", artist: "Arijit Singh • Gangster", lang: "Bengali", ytId: "0fR4dY2o1l0" },
-    { title: "Tumi Jaake Bhalobasho", artist: "Iman Chakraborty • Praktan", lang: "Bengali", ytId: "U4n8iG9Y5Q8" },
-    { title: "Amake Amar Moto Thakte Dao", artist: "Anupam Roy • Autograph", lang: "Bengali", ytId: "hR2nK9x2F2w" },
-    // English Hits
-    { title: "Blinding Lights", artist: "The Weeknd", lang: "English", ytId: "4NRXx6U8ABQ" },
-    { title: "Shape of You", artist: "Ed Sheeran", lang: "English", ytId: "JGwWNGJdvx8" },
-    { title: "Perfect", artist: "Ed Sheeran", lang: "English", ytId: "2Vv-BfVoq4g" },
-    { title: "Faded", artist: "Alan Walker", lang: "English", ytId: "60ItHLz5WEA" },
-    { title: "Believer", artist: "Imagine Dragons", lang: "English", ytId: "7wtfhZwyrcc" },
-    { title: "Night Changes", artist: "One Direction", lang: "English", ytId: "syFZfO_wfMQ" }
-  ];
+  const YT_API_KEY = "AIzaSyBuE7uOFou2I6mnlx_qXx5xn2dTInBP8js"; // Ekhane tomar restricted key boshao
 
   const box = document.createElement('section');
   box.id = 'pb-ml-player';
-
   const mainArea = document.querySelector('main, .main-content, #main, #content, .content');
-  if (mainArea) {
-    box.style.cssText = 'padding:16px;margin:20px 0 120px 0;width:100%;box-sizing:border-box;background:#121212;border:1px solid #282828;border-radius:12px;color:#fff;font-family:sans-serif;';
-    mainArea.appendChild(box);
-  } else {
-    box.style.cssText = 'padding:16px;margin:100px auto 120px auto;width:calc(100% - 260px);max-width:1100px;margin-left:240px;box-sizing:border-box;background:#121212;border:1px solid #282828;border-radius:12px;color:#fff;font-family:sans-serif;';
-    document.body.appendChild(box);
-  }
+  box.style.cssText = 'padding:16px;margin:16px 0 20px 0;width:100%;box-sizing:border-box;background:#121212;border:1px solid #282828;border-radius:12px;color:#fff;font-family:sans-serif;';
+  if (mainArea) mainArea.appendChild(box);
+  else document.body.appendChild(box);
 
-  const mStyle = document.createElement('style');
-  mStyle.textContent = `
-    @media (max-width: 768px) {
-      #pb-ml-player { width: calc(100% - 24px) !important; margin: 90px 12px 110px 12px !important; }
-    }
-    .pb-tab-btn { background:#181818; color:#fff; border:1px solid #333; border-radius:999px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
-    .pb-tab-btn.active { background:#1db954; color:#000; border-color:#1db954; }
-  `;
-  document.head.appendChild(mStyle);
+  const defaultSongs = [
+    { title: "Kesariya", artist: "Arijit Singh • Brahmastra", ytId: "BddP6PYo2gs" },
+    { title: "Bojhena Shey Bojhena", artist: "Arijit Singh • Bengali", ytId: "2oH9M93J1qY" },
+    { title: "Tum Hi Ho", artist: "Arijit Singh • Aashiqui 2", ytId: "Umqb9KENgmk" },
+    { title: "Blinding Lights", artist: "The Weeknd", ytId: "4NRXx6U8ABQ" },
+    { title: "Mon Majhi Re", artist: "Arijit Singh • Boss", ytId: "1t1m2jZ3i8A" },
+    { title: "Faded", artist: "Alan Walker", ytId: "60ItHLz5WEA" }
+  ];
 
   box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+    <div style="margin-bottom:12px;">
       <h3 style="margin:0;font-size:18px;color:#1db954;">Playbook Music Library</h3>
-      <span style="font-size:12px;color:#b3b3b3;">Instant Search • 0 MB Storage</span>
+      <span style="font-size:12px;color:#b3b3b3;">Live Search • 0 MB Storage • Zero-Hang Player</span>
     </div>
 
-    <!-- Instant Search Bar -->
     <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-      <input id="pb-ml-search" type="text" placeholder="Search song or singer (e.g. Arijit, Bengali, Ed Sheeran)..."
-        style="flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid #333;background:#181818;color:#fff;font-size:13px;outline:none;" />
+      <input id="pb-live-search" type="text" placeholder="Jekono song search koro (e.g. Kal Ho Na Ho)..."
+        style="flex:1;min-width:180px;padding:9px 12px;border-radius:8px;border:1px solid #333;background:#181818;color:#fff;font-size:13px;outline:none;" />
+      <button id="pb-live-btn"
+        style="background:#1db954;color:#000;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;">
+        Search
+      </button>
     </div>
 
-    <!-- Language Tabs -->
-    <div id="pb-ml-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-      <button class="pb-tab-btn active" data-lang="All">All</button>
-      <button class="pb-tab-btn" data-lang="Hindi">Hindi</button>
-      <button class="pb-tab-btn" data-lang="Bengali">Bengali</button>
-      <button class="pb-tab-btn" data-lang="English">English</button>
-    </div>
-
-    <!-- Lazy YouTube Player -->
     <div id="pb-ml-wrap" style="display:none;margin-bottom:14px;background:#000;border-radius:10px;overflow:hidden;border:1px solid #333;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#181818;">
         <span id="pb-ml-now" style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
@@ -1295,48 +1259,43 @@ function closeLive() {
       <div id="pb-ml-slot" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;"></div>
     </div>
 
-    <!-- Song List -->
     <div id="pb-ml-list" style="display:flex;flex-direction:column;gap:8px;"></div>
   `;
 
+  const searchEl = document.getElementById('pb-live-search');
+  const searchBtn = document.getElementById('pb-live-btn');
   const listEl = document.getElementById('pb-ml-list');
-  const searchEl = document.getElementById('pb-ml-search');
   const wrapEl = document.getElementById('pb-ml-wrap');
   const slotEl = document.getElementById('pb-ml-slot');
-  const nowEl  = document.getElementById('pb-ml-now');
-  let activeLang = 'All';
+  const nowEl = document.getElementById('pb-ml-now');
 
   function playTrack(t) {
     nowEl.textContent = `Playing: ${t.title} — ${t.artist}`;
     wrapEl.style.display = 'block';
-   slotEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0"
-  referrerpolicy="strict-origin-when-cross-origin"
-  style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
-  allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-
+    slotEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0"
+      referrerpolicy="strict-origin-when-cross-origin"
+      style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+      allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }
 
-  function renderList() {
-    const q = searchEl.value.trim().toLowerCase();
-    const filtered = catalog.filter(t => {
-      const langOk = activeLang === 'All' || t.lang === activeLang;
-      const qOk = !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.lang.toLowerCase().includes(q);
-      return langOk && qOk;
-    });
+  document.getElementById('pb-ml-close').addEventListener('click', () => {
+    slotEl.innerHTML = '';
+    wrapEl.style.display = 'none';
+  });
 
+  function renderSongs(songs) {
     listEl.innerHTML = '';
-    if (!filtered.length) {
-      listEl.innerHTML = `<div style="padding:12px;color:#b3b3b3;font-size:13px;text-align:center;">Ei name-e kono song pawa jayni. Onno naam try koro!</div>`;
+    if (!songs.length) {
+      listEl.innerHTML = `<div style="padding:12px;color:#b3b3b3;font-size:13px;text-align:center;">Kono song pawa jayni. Onno naam diye try koro!</div>`;
       return;
     }
-
-    filtered.forEach(t => {
+    songs.forEach(t => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#181818;border-radius:8px;gap:10px;';
       row.innerHTML = `
         <div style="min-width:0;">
           <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
-          <div style="font-size:12px;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.artist} • ${t.lang}</div>
+          <div style="font-size:12px;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.artist}</div>
         </div>
         <button style="background:#1db954;color:#000;border:none;border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Play</button>
       `;
@@ -1345,23 +1304,38 @@ function closeLive() {
     });
   }
 
-  document.querySelectorAll('#pb-ml-tabs .pb-tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#pb-ml-tabs .pb-tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeLang = btn.dataset.lang;
-      renderList();
-    });
-  });
+  async function doLiveSearch() {
+    const q = searchEl.value.trim();
+    if (!q) { renderSongs(defaultSongs); return; }
+    if (!YT_API_KEY || YT_API_KEY === "TOMAR_API_KEY_EKHANE_BOSAO") {
+      listEl.innerHTML = `<div style="padding:12px;color:#ffaa00;font-size:13px;text-align:center;">Age index.html-e tomar YouTube API key-ta boshao!</div>`;
+      return;
+    }
 
-  searchEl.addEventListener('input', renderList);
+    listEl.innerHTML = `<div style="padding:12px;color:#b3b3b3;font-size:13px;text-align:center;">Searching "${q}"...</div>`;
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&videoCategoryId=10&q=${encodeURIComponent(q)}&key=${YT_API_KEY}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok || !data.items) {
+        listEl.innerHTML = `<div style="padding:12px;color:#ff6b6b;font-size:13px;text-align:center;">API error: key ba referrer check koro.</div>`;
+        return;
+      }
+      const tracks = data.items.map(item => ({
+        title: item.snippet.title,
+        artist: item.snippet.channelTitle,
+        ytId: item.id.videoId
+      }));
+      renderSongs(tracks);
+    } catch (e) {
+      listEl.innerHTML = `<div style="padding:12px;color:#ff6b6b;font-size:13px;text-align:center;">Internet connection check kore abar try koro.</div>`;
+    }
+  }
 
-  document.getElementById('pb-ml-close').addEventListener('click', () => {
-    slotEl.innerHTML = '';
-    wrapEl.style.display = 'none';
-  });
+  searchBtn.addEventListener('click', doLiveSearch);
+  searchEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLiveSearch(); });
 
-  renderList();
+  renderSongs(defaultSongs);
 })();
 </script>
 </body>
