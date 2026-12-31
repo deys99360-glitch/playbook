@@ -1133,9 +1133,46 @@ function closeShorts() {
 function addUserReel(e) {
   const file = e.target.files[0];
   if (!file) return;
+
+  const MAX_VIDEO_MB = 5;
+  const MAX_REEL_SECONDS = 85; // 1 min 25 sec
+
+  // 1. Check 5 MB limit
+  const sizeMB = file.size / (1024 * 1024);
+  if (sizeMB > MAX_VIDEO_MB) {
+    alert(`Phone smooth rakhar jonno ${MAX_VIDEO_MB} MB-er boro video upload kora jabe na. Tomar file size: ${sizeMB.toFixed(1)} MB.`);
+    e.target.value = "";
+    return;
+  }
+
+  // 2. Check 1:25 minute duration limit
   const url = URL.createObjectURL(file);
-  reelsList.unshift({ id: Date.now(), title: file.name, creator: "@you", url, likes: 1 });
-  renderShorts();
+  const tempVideo = document.createElement("video");
+  tempVideo.preload = "metadata";
+
+  tempVideo.onloadedmetadata = function() {
+    if (tempVideo.duration > MAX_REEL_SECONDS) {
+      URL.revokeObjectURL(url);
+      const mins = Math.floor(tempVideo.duration / 60);
+      const secs = String(Math.floor(tempVideo.duration % 60)).padStart(2, "0");
+      alert(`Reels video max 1:25 minute-er hote parbe. Tomar video-tar length: ${mins}:${secs}.`);
+      e.target.value = "";
+      return;
+    }
+
+    // Sob thik thakle Reels feed-e add korbe
+    reelsList.unshift({ id: Date.now(), title: file.name, creator: "@you", url, likes: 1 });
+    renderShorts();
+    e.target.value = "";
+  };
+
+  tempVideo.onerror = function() {
+    URL.revokeObjectURL(url);
+    alert("Ei video file-ta play kora jacche na.");
+    e.target.value = "";
+  };
+
+  tempVideo.src = url;
 }
 
 let liveStream = null;
@@ -1175,6 +1212,157 @@ function closeLive() {
   stopCameraLive();
   document.getElementById("liveM").style.display = "none";
 }
+</script>
+<!-- === Playbook: Hindi / Bengali / English Tabs + Instant Search (0 MB Storage) === -->
+<script>
+(function initPlaybookMultiLangPlayer() {
+  if (document.getElementById('pb-ml-player')) return;
+
+  const catalog = [
+    // Hindi Hits
+    { title: "Kesariya", artist: "Arijit Singh • Brahmastra", lang: "Hindi", ytId: "BddP6PYo2gs" },
+    { title: "Tum Hi Ho", artist: "Arijit Singh • Aashiqui 2", lang: "Hindi", ytId: "Umqb9KENgmk" },
+    { title: "Apna Bana Le", artist: "Arijit Singh • Bhediya", lang: "Hindi", ytId: "ElZfdU54Cp8" },
+    { title: "Channa Mereya", artist: "Arijit Singh • ADHM", lang: "Hindi", ytId: "284Ov7ysmfA" },
+    { title: "Raataan Lambiyan", artist: "Jubin Nautiyal • Shershaah", lang: "Hindi", ytId: "gvyUuxdRdR4" },
+    { title: "Chaleya", artist: "Arijit Singh • Jawan", lang: "Hindi", ytId: "VAdGW7QDJiU" },
+    { title: "Agar Tum Saath Ho", artist: "Alka Yagnik, Arijit Singh", lang: "Hindi", ytId: "sK7riqg2mr4" },
+    { title: "Heeriye", artist: "Jasleen Royal, Arijit Singh", lang: "Hindi", ytId: "RLzC55ai0eo" },
+    // Bengali Hits
+    { title: "Bojhena Shey Bojhena", artist: "Arijit Singh • Bengali", lang: "Bengali", ytId: "2oH9M93J1qY" },
+    { title: "Mon Majhi Re", artist: "Arijit Singh • Boss", lang: "Bengali", ytId: "1t1m2jZ3i8A" },
+    { title: "Kichhu Chaini Ami", artist: "Anirban Bhattacharya • Shah Jahan Regency", lang: "Bengali", ytId: "R2z02iN6e4c" },
+    { title: "Tomake Chai", artist: "Arijit Singh • Gangster", lang: "Bengali", ytId: "0fR4dY2o1l0" },
+    { title: "Tumi Jaake Bhalobasho", artist: "Iman Chakraborty • Praktan", lang: "Bengali", ytId: "U4n8iG9Y5Q8" },
+    { title: "Amake Amar Moto Thakte Dao", artist: "Anupam Roy • Autograph", lang: "Bengali", ytId: "hR2nK9x2F2w" },
+    // English Hits
+    { title: "Blinding Lights", artist: "The Weeknd", lang: "English", ytId: "4NRXx6U8ABQ" },
+    { title: "Shape of You", artist: "Ed Sheeran", lang: "English", ytId: "JGwWNGJdvx8" },
+    { title: "Perfect", artist: "Ed Sheeran", lang: "English", ytId: "2Vv-BfVoq4g" },
+    { title: "Faded", artist: "Alan Walker", lang: "English", ytId: "60ItHLz5WEA" },
+    { title: "Believer", artist: "Imagine Dragons", lang: "English", ytId: "7wtfhZwyrcc" },
+    { title: "Night Changes", artist: "One Direction", lang: "English", ytId: "syFZfO_wfMQ" }
+  ];
+
+  const box = document.createElement('section');
+  box.id = 'pb-ml-player';
+
+  const mainArea = document.querySelector('main, .main-content, #main, #content, .content');
+  if (mainArea) {
+    box.style.cssText = 'padding:16px;margin:20px 0 120px 0;width:100%;box-sizing:border-box;background:#121212;border:1px solid #282828;border-radius:12px;color:#fff;font-family:sans-serif;';
+    mainArea.appendChild(box);
+  } else {
+    box.style.cssText = 'padding:16px;margin:100px auto 120px auto;width:calc(100% - 260px);max-width:1100px;margin-left:240px;box-sizing:border-box;background:#121212;border:1px solid #282828;border-radius:12px;color:#fff;font-family:sans-serif;';
+    document.body.appendChild(box);
+  }
+
+  const mStyle = document.createElement('style');
+  mStyle.textContent = `
+    @media (max-width: 768px) {
+      #pb-ml-player { width: calc(100% - 24px) !important; margin: 90px 12px 110px 12px !important; }
+    }
+    .pb-tab-btn { background:#181818; color:#fff; border:1px solid #333; border-radius:999px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+    .pb-tab-btn.active { background:#1db954; color:#000; border-color:#1db954; }
+  `;
+  document.head.appendChild(mStyle);
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;color:#1db954;">Playbook Music Library</h3>
+      <span style="font-size:12px;color:#b3b3b3;">Instant Search • 0 MB Storage</span>
+    </div>
+
+    <!-- Instant Search Bar -->
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <input id="pb-ml-search" type="text" placeholder="Search song or singer (e.g. Arijit, Bengali, Ed Sheeran)..."
+        style="flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid #333;background:#181818;color:#fff;font-size:13px;outline:none;" />
+    </div>
+
+    <!-- Language Tabs -->
+    <div id="pb-ml-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="pb-tab-btn active" data-lang="All">All</button>
+      <button class="pb-tab-btn" data-lang="Hindi">Hindi</button>
+      <button class="pb-tab-btn" data-lang="Bengali">Bengali</button>
+      <button class="pb-tab-btn" data-lang="English">English</button>
+    </div>
+
+    <!-- Lazy YouTube Player -->
+    <div id="pb-ml-wrap" style="display:none;margin-bottom:14px;background:#000;border-radius:10px;overflow:hidden;border:1px solid #333;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#181818;">
+        <span id="pb-ml-now" style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+        <button id="pb-ml-close" style="background:#333;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Close</button>
+      </div>
+      <div id="pb-ml-slot" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;"></div>
+    </div>
+
+    <!-- Song List -->
+    <div id="pb-ml-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  `;
+
+  const listEl = document.getElementById('pb-ml-list');
+  const searchEl = document.getElementById('pb-ml-search');
+  const wrapEl = document.getElementById('pb-ml-wrap');
+  const slotEl = document.getElementById('pb-ml-slot');
+  const nowEl  = document.getElementById('pb-ml-now');
+  let activeLang = 'All';
+
+  function playTrack(t) {
+    nowEl.textContent = `Playing: ${t.title} — ${t.artist}`;
+    wrapEl.style.display = 'block';
+   slotEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${t.ytId}?autoplay=1&rel=0"
+  referrerpolicy="strict-origin-when-cross-origin"
+  style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+  allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+
+  }
+
+  function renderList() {
+    const q = searchEl.value.trim().toLowerCase();
+    const filtered = catalog.filter(t => {
+      const langOk = activeLang === 'All' || t.lang === activeLang;
+      const qOk = !q || t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q) || t.lang.toLowerCase().includes(q);
+      return langOk && qOk;
+    });
+
+    listEl.innerHTML = '';
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:12px;color:#b3b3b3;font-size:13px;text-align:center;">Ei name-e kono song pawa jayni. Onno naam try koro!</div>`;
+      return;
+    }
+
+    filtered.forEach(t => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#181818;border-radius:8px;gap:10px;';
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
+          <div style="font-size:12px;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.artist} • ${t.lang}</div>
+        </div>
+        <button style="background:#1db954;color:#000;border:none;border-radius:999px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Play</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => playTrack(t));
+      listEl.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('#pb-ml-tabs .pb-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pb-ml-tabs .pb-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeLang = btn.dataset.lang;
+      renderList();
+    });
+  });
+
+  searchEl.addEventListener('input', renderList);
+
+  document.getElementById('pb-ml-close').addEventListener('click', () => {
+    slotEl.innerHTML = '';
+    wrapEl.style.display = 'none';
+  });
+
+  renderList();
+})();
 </script>
 </body>
 </html>
